@@ -31,6 +31,7 @@ def main():
         {"name": "admin service", "cmd": "docker compose -f admin/docker-compose.yml up -d --remove-orphans"},
         {"name": "search service", "cmd": "docker compose -f search/docker-compose.yml up -d --remove-orphans"},
         {"name": "profile service", "cmd": "docker compose -f profile/docker-compose.yml up -d --remove-orphans"},
+        {"name": "ai service", "cmd": "docker compose -f ai/docker-compose.yml up -d --remove-orphans"},
         {"name": "tag service", "cmd": "docker compose -f tag/docker-compose.yml up -d --remove-orphans"},
         {"name": "nginx service", "cmd": "docker compose -f nginx/docker-compose.yml up -d --remove-orphans"},
     ]

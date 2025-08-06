@@ -1,0 +1,28 @@
+services:
+  okblog-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: okblog-ai
+    ports:
+      - "3003:3003"
+    environment:
+      - GIN_PORT=3003
+      - MYSQL_HOST=okblog-mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=root
+      - MYSQL_DBNAME=okblog
+      - VALKEY_ADDR=okblog-valkey:6379
+      - VALKEY_PASSWORD=
+      # DigitalOcean AI Agent Configuration
+      - DO_AI_AGENT_ENDPOINT=${DO_AI_AGENT_ENDPOINT}
+      - DO_AI_AGENT_ACCESS_KEY=${DO_AI_AGENT_ACCESS_KEY}
+      - DO_AI_REQUEST_TIMEOUT_SECONDS=${DO_AI_REQUEST_TIMEOUT_SECONDS:-30}
+      - DO_AI_MAX_TOKENS=${DO_AI_MAX_TOKENS:-2000}
+    networks:
+      - okblog-network
+
+networks:
+  okblog-network:
+    external: true

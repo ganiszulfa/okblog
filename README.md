@@ -14,6 +14,7 @@ When someone asks why you built a distributed system for a blog that gets twelve
 
 The application consists of the following components:
 
+- **AI Service** (Go/Gin): Provides AI Capabilities
 - **Profile Service** (Go/go-kit): Manages user profiles with PostgreSQL database
 - **Post Service** (Java/Spring Boot): Handles blog posts and comments with Kafka integration
 - **Search Service** (Rust): Provides search functionality across the platform
@@ -28,7 +29,7 @@ The application consists of the following components:
 
 ### Prerequisites for development (optional)
 
-- Go 1.21+ (for profile and tag service development)
+- Go 1.21+ (for ai, profile and tag service development)
 - Java 17+ (for post service development)
 - Python 3.10+ (for file service development) 
 - Rust (for search service development)
@@ -70,6 +71,7 @@ All requests are through the API Gateway, which can be accessed at http://localh
 
 #### Internal API
 
+- **AI Service API**: http://localhost:3003
 - **Profile Service API**: http://localhost:8080
 - **Post Service API**: http://localhost:8081
 - **Search Service API**: http://localhost:8082
@@ -81,6 +83,7 @@ All requests are through the API Gateway, which can be accessed at http://localh
 
 Each service can be developed independently:
 
+- **AI Service**: See [ai/README.md](ai/README.md) for details
 - **Profile Service**: See [profile/README.md](profile/README.md) for details
 - **Post Service**: See [post/README.md](post/README.md) for details
 - **Search Service**: See [search/README.md](search/README.md) for details
@@ -95,6 +98,7 @@ The project uses GitHub Actions for continuous deployment of each microservice. 
 
 | Service | Tag Format | Workflow File |
 |---------|------------|--------------|
+| AI Service | `ai-*-*` | [ai-deploy.yml](.github/workflows/ai-deploy.yml) |
 | Admin Service | `admin-*-*` | [admin-deploy.yml](.github/workflows/admin-deploy.yml) |
 | Profile Service | `profile-*-*` | [profile-deploy.yml](.github/workflows/profile-deploy.yml) |
 | File Service | `file-*-*` | [file-deploy.yml](.github/workflows/file-deploy.yml) |
@@ -133,6 +137,7 @@ The workflows require the following secrets to be configured in your GitHub repo
 - `DOCKERHUB_TOKEN` - Your DockerHub access token
 - `CAPROVER_SERVER` - Your CapRover server URL
 - `CAPROVER_ADMIN_APP_TOKEN` - CapRover token for admin service
+- `CAPROVER_AI_APP_TOKEN` - CapRover token for ai service
 - `CAPROVER_PROFILE_APP_TOKEN` - CapRover token for profile service
 - `CAPROVER_FILE_APP_TOKEN` - CapRover token for file service
 - `CAPROVER_POST_APP_TOKEN` - CapRover token for post service
