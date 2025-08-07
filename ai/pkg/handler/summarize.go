@@ -104,9 +104,9 @@ func (h *SummarizeHandler) Summarize(c *gin.Context) {
 		return
 	}
 
-	// Step 5: Cache the generated summary with 1-day TTL
+	// Step 5: Cache the generated summary with 2-day TTL
 	log.Printf("Caching summary for slug %s, hash %s, summary: %s", slug, contentHash, summary)
-	if err := h.valkey.SetWithTTL(ctx, summaryKey, summary, 24*time.Hour); err != nil {
+	if err := h.valkey.SetWithTTL(ctx, summaryKey, summary, 48*time.Hour); err != nil {
 		log.Printf("Failed to cache summary for hash %s: %v", contentHash, err)
 		// Don't fail the request if caching fails, just log it
 	}

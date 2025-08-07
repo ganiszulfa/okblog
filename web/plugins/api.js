@@ -30,13 +30,25 @@ export default defineNuxtPlugin((nuxtApp) => {
       return instance.post('/api/search', params);
     }
   };
+
+  // Create an AI service object
+  const aiService = {
+    /**
+     * Get AI summary for a post
+     * @param {String} slug - Post slug
+     */
+    getSummary(slug) {
+      return instance.get(`/api/ai/summarize?slug=${slug}`);
+    }
+  };
   
   // Inject the service into the app
   return {
     provide: {
       api: {
         posts: postService,
-        search: searchService.search
+        search: searchService.search,
+        ai: aiService
       }
     }
   };

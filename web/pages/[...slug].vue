@@ -15,6 +15,36 @@
           <span>{{ post.viewCount }} views</span>
         </div>
         
+        <!-- AI Summary Section (Client-side only) -->
+        <ClientOnly>
+          <div v-if="post.type !== 'PAGE'" class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6 mb-8">
+            <div class="flex items-start">
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">Summary (powered by AI)</h3>
+                <div v-if="summaryLoading" class="text-blue-700 dark:text-blue-300">
+                  <div class="flex items-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-blue-600 dark:text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Generating summary...
+                  </div>
+                </div>
+                <div v-else-if="summaryError" class="text-red-700 dark:text-red-300">
+                  <p>Unable to generate summary at this time.</p>
+                </div>
+                <div v-else-if="summary" class="text-blue-800 dark:text-blue-200">
+                  <p>{{ summary.summary }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ClientOnly>
+      </header>
+      
+      <!-- Post Content -->
+      <div class="prose prose-lg dark:prose-invert max-w-none mb-16" v-html="post.content"></div>
+      
         <div class="flex flex-wrap gap-2 mb-8">
           <NuxtLink 
             v-for="(tag, index) in post.tags" 
@@ -25,11 +55,7 @@
             {{ tag }}
           </NuxtLink>
         </div>
-      </header>
-      
-      <!-- Post Content -->
-      <div class="prose prose-lg dark:prose-invert max-w-none mb-16" v-html="post.content"></div>
-      
+
       <!-- Author Info -->
       <div v-if="post.profileId" class="border-t border-gray-100 dark:border-gray-800 pt-12 mt-16">
         <div class="flex items-center">
@@ -106,7 +132,12 @@ const formatDate = (dateString) => {
   }).format(date);
 };
 
-// Handle view count increment on client-side only
+// AI Summary reactive data
+const summary = ref(null);
+const summaryLoading = ref(false);
+const summaryError = ref(false);
+
+// Handle view count increment and AI summary fetch on client-side only
 onMounted(async () => {
   if (post.value?.id) {
     try {
@@ -117,7 +148,32 @@ onMounted(async () => {
       console.warn('Failed to increment view count:', err);
     }
   }
+
+  // Fetch AI summary for posts (not pages)
+  if (post.value && post.value.type !== 'PAGE' && pathSegments[0]) {
+    await fetchAISummary();
+  }
 });
+
+// Function to fetch AI summary
+const fetchAISummary = async () => {
+  try {
+    summaryLoading.value = true;
+    summaryError.value = false;
+    
+    const { $api } = useNuxtApp();
+    const response = await $api.ai.getSummary(pathSegments[0]);
+    
+    if (response.data) {
+      summary.value = response.data;
+    }
+  } catch (err) {
+    console.warn('Failed to fetch AI summary:', err);
+    summaryError.value = true;
+  } finally {
+    summaryLoading.value = false;
+  }
+};
 
 // Meta tags for the page
 useHead(() => ({
