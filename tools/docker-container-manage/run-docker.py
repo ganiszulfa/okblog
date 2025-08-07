@@ -39,7 +39,7 @@ def main():
     # Start each service
     for service in services:
         print(f"Starting {service['name']}...")
-        time.sleep(3)
+        time.sleep(4)
         subprocess.run(service["cmd"], shell=True)
 
     print("✅ All services started successfully!")
