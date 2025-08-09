@@ -32,14 +32,14 @@ def modify_config(config_path, service_upstreams):
     # Replace each upstream service with its specific URL or the default
     for service_name, upstream_url in service_upstreams.items():
         if service_name != 'default':
-            # Create a regex pattern that matches the specific upstream block
-            pattern = rf'upstream {service_name} {{\s+server host\.docker\.internal:(\d+);'
+            # Create a regex pattern that matches the specific upstream block with okblog-* pattern
+            pattern = rf'upstream {service_name} {{\s+server okblog-[^:]+:(\d+);'
             replacement = f'upstream {service_name} {{\n        server {upstream_url}:\\1;'
             modified_content = re.sub(pattern, replacement, modified_content)
     
-    # Replace any remaining host.docker.internal with the default upstream
+    # Replace any remaining okblog-* patterns with the default upstream
     modified_content = re.sub(
-        r'server\s+host\.docker\.internal:(\d+);', 
+        r'server\s+okblog-[^:]+:(\d+);', 
         f'server {default_upstream}:\\1;', 
         modified_content
     )
@@ -75,6 +75,7 @@ def main():
     
     # Add service-specific upstream parameters
     parser.add_argument('--post-upstream', help='Upstream service URL for post-service')
+    parser.add_argument('--ai-upstream', help='Upstream service URL for ai-service')
     parser.add_argument('--profile-upstream', help='Upstream service URL for profile-service')
     parser.add_argument('--search-upstream', help='Upstream service URL for search-service')
     parser.add_argument('--file-upstream', help='Upstream service URL for file-service')
@@ -91,6 +92,8 @@ def main():
     # Add service-specific upstreams if provided
     if args.post_upstream:
         service_upstreams['post-service'] = args.post_upstream
+    if args.ai_upstream:
+        service_upstreams['ai-service'] = args.ai_upstream
     if args.profile_upstream:
         service_upstreams['profile-service'] = args.profile_upstream
     if args.search_upstream:
