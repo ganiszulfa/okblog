@@ -32,6 +32,7 @@ func NewServer(svc service.Service, logger log.Logger, newRelicApp *newrelic.App
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var handler http.Handler = s.router
 
+	handler = CORSMiddleware()(handler)
 	handler = LoggingMiddleware(s.logger)(handler)
 
 	if s.newRelic != nil {
@@ -39,6 +40,31 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	handler.ServeHTTP(w, r)
+}
+
+// CORSMiddleware handles CORS headers for cross-origin requests
+func CORSMiddleware() func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Set CORS headers
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization")
+			w.Header().Set("Access-Control-Expose-Headers", "Content-Length,Content-Range")
+			w.Header().Set("Access-Control-Max-Age", "1728000")
+
+			// Handle preflight OPTIONS request
+			if r.Method == "OPTIONS" {
+				w.Header().Set("Content-Type", "text/plain charset=UTF-8")
+				w.Header().Set("Content-Length", "0")
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+
+			// Continue to the next handler
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 func (s *Server) routes() {
