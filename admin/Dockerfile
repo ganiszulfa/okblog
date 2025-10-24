@@ -21,7 +21,7 @@ RUN npm run build
 FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
 
-RUN apk add 'libxml2==2.13.4-r6'
+RUN apk add 'libxml2==2.13.9-r0'
 RUN apk upgrade
 
 EXPOSE 80
